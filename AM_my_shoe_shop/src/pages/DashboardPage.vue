@@ -1,48 +1,48 @@
 <script setup>
 import { ref, onMounted } from 'vue';
-import axios from 'axios';
 import StatCard from '../components/StatCard.vue';
+// นำเข้าฟังก์ชันดึงข้อมูล Dashboard จาก Supabase (ปรับ path ให้ตรงกับไฟล์ของคุณ)
+import { 
+  getTotalCustomers, 
+  getTotalShoes, 
+  getTotalOrders, 
+  getTotalOrderPrice 
+} from '../../backend/server';
 
-const totalCustomers = ref("โหลดข้อมูล...");
-const totalShoe = ref("โหลดข้อมูล...");
-const totalUnitorder = ref("โหลดข้อมูล...");
-const totalPriceorder = ref("โหลดข้อมูล...");
+const totalCustomers = ref("กำลังโหลด...");
+const totalShoe = ref("กำลังโหลด...");
+const totalUnitorder = ref("กำลังโหลด...");
+const totalPriceorder = ref("กำลังโหลด...");
+
+// ฟังก์ชันจัดรูปแบบตัวเลข (เพิ่มคอมม่าและทศนิยม)
+const formatNumber = (num) => {
+  return typeof num === 'number' ? num.toLocaleString() : num;
+};
 
 onMounted(async () => {
   try {
+    // ดึงข้อมูลพร้อมกันแบบ Parallel เพื่อประสิทธิภาพสูงสุด
+    const [customers, shoes, orders, price] = await Promise.all([
+      getTotalCustomers(),
+      getTotalShoes(),
+      getTotalOrders(),
+      getTotalOrderPrice()
+    ]);
 
-    // ดึงจำนวนลูกค้า
-    const rescustomer = await axios.get("http://localhost:3002/api/customers/total");
-    totalCustomers.value = rescustomer.data.total_customers;
-
-    // ดึงจำนวนรองเท้า
-    const resshoe = await axios.get("http://localhost:3002/api/shoe/total");
-    totalShoe.value = resshoe.data.total_shoe;
-
-    // ดึงจำนวนorder
-    const resunitorder = await axios.get("http://localhost:3002/api/unitorder/total");
-    totalUnitorder.value = resunitorder.data.total_unitorder;
-
-    // ดึงpriceorder
-    const respriceorder = await axios.get("http://localhost:3002/api/priceorder/total");
-    totalPriceorder.value = respriceorder.data.total_priceorder;
-
+    totalCustomers.value = formatNumber(customers);
+    totalShoe.value = formatNumber(shoes);
+    totalUnitorder.value = formatNumber(orders);
+    totalPriceorder.value = formatNumber(price);
 
   } catch (err) {
-    console.error(err);
-    totalCustomers.value = "Error"; // ถ้าเรียก API ไม่สำเร็จ
-    totalShoe.value = "Error"; // ถ้าเรียก API ไม่สำเร็จ
-    totalUnitorder.value = "Error"; // ถ้าเรียก API ไม่สำเร็จ
-     totalPriceorder.value = "Error"; // ถ้าเรียก API ไม่สำเร็จ
+    console.error("❌ Error fetching dashboard stats:", err);
+    totalCustomers.value = "Error";
+    totalShoe.value = "Error";
+    totalUnitorder.value = "Error";
+    totalPriceorder.value = "Error";
   }
-    
-    
-  
 });
-
-
 </script>
-
 <template>
   <div class="stats-grid">
     <StatCard title="ยอดขายรวม" :value="totalPriceorder" change="บาท" />

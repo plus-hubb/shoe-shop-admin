@@ -10,7 +10,18 @@
         <h3 class="card-title">รายการลูกค้า</h3>
       </div>
       <div class="card-body">
-        <TableContainer>
+        <!-- แสดงสถานะกำลังโหลด -->
+        <div v-if="loading" class="loading-state">
+          กำลังโหลดข้อมูล...
+        </div>
+
+        <!-- แสดงเมื่อเกิด error -->
+        <div v-else-if="errorMessage" class="error-state">
+          {{ errorMessage }}
+        </div>
+
+        <!-- แสดงตารางเมื่อมีข้อมูล -->
+        <TableContainer v-else>
           <table class="table">
             <thead>
               <tr>
@@ -29,6 +40,9 @@
                 <td>{{ c.phone || '-' }}</td>
                 <td>{{ c.address || '-' }}</td>
               </tr>
+              <tr v-if="customers.length === 0">
+                <td colspan="5" style="text-align: center;">ไม่พบข้อมูลลูกค้า</td>
+              </tr>
             </tbody>
           </table>
         </TableContainer>
@@ -39,17 +53,23 @@
 
 <script setup>
 import { ref, onMounted } from "vue";
-import axios from "axios";
 import TableContainer from "../components/TableContainer.vue";
+// ดึงฟังก์ชัน getCustomers จาก backend/server.ts
+import { getCustomers } from "../../backend/server";
 
 const customers = ref([]);
+const loading = ref(true);
+const errorMessage = ref("");
 
 onMounted(async () => {
   try {
-    const res = await axios.get("http://localhost:3002/api/customers");
-    customers.value = res.data;
+    loading.value = true;
+    customers.value = await getCustomers();
   } catch (err) {
     console.error("❌ Error fetching customers:", err);
+    errorMessage.value = "ไม่สามารถดึงข้อมูลลูกค้าได้";
+  } finally {
+    loading.value = false;
   }
 });
 </script>
@@ -63,5 +83,12 @@ onMounted(async () => {
   padding: 8px 12px;
   border-bottom: 1px solid #eee;
 }
+.loading-state, .error-state {
+  text-align: center;
+  padding: 20px;
+  color: #666;
+}
+.error-state {
+  color: #e53e3e;
+}
 </style>
-
