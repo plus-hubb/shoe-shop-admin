@@ -15,7 +15,7 @@ app.use('/upload', express.static('upload'));
 // (นำ URL และ Service Role Key หรือ Anon Key มาจากหน้า Project Settings -> API)
 // ------------------------------------------------------
 const SUPABASE_URL = "https://lmppwzjswgirxgpoonly.supabase.co"; 
-const SUPABASE_KEY = "sb_secret_a5vx_Cwh3B-mm4g-12AbAA_eySdUlxU"; 
+const SUPABASE_KEY = "sb_publishable_WxT2EbwIpMcChQ6nHS8_jA_z73BrnFj"; 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 // ตั้งค่า storage สำหรับ multer
